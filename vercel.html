@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VANGUARD OS | Neural Mastery Interface</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg: #020204; --accent: #7c6fff; --accent-glow: rgba(124, 111, 255, 0.4);
+            --neon: #00e5a0; --font: 'Syne', sans-serif; --mono: 'JetBrains Mono', monospace;
+        }
+        body { background: var(--bg); color: #f0f0f8; font-family: 'DM Sans', sans-serif; overflow-x: hidden; margin: 0; }
+        
+        /* CRT & GRID UI */
+        .bg-grid { position: fixed; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px); background-size: 50px 50px; z-index: -2; }
+        .crt::before { content: " "; display: block; position: fixed; top: 0; left: 0; bottom: 0; right: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03)); z-index: 999; background-size: 100% 2px, 3px 100%; pointer-events: none; opacity: 0.4; }
+
+        /* ORBS */
+        .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.2; pointer-events: none; z-index: -1; transition: transform 0.3s ease-out; }
+        .orb-1 { width: 600px; height: 600px; background: var(--accent); top: -150px; left: -150px; }
+        .orb-2 { width: 500px; height: 500px; background: #00e5a0; bottom: -150px; right: -150px; }
+
+        /* SCREENS */
+        .screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+        .screen.active { display: flex; flex-direction: column; }
+        .fade-in { animation: fadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px) scale(0.95); filter: blur(10px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+
+        /* CORE UI */
+        .glass { background: rgba(10, 10, 15, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.05); }
+        .btn-prime { background: linear-gradient(135deg, var(--accent), #a78bfa); box-shadow: 0 0 30px var(--accent-glow); transition: all 0.4s; position: relative; overflow: hidden; }
+        .btn-prime:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 0 50px var(--accent-glow); }
+        
+        .xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--neon)); box-shadow: 0 0 15px var(--neon); transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        
+        /* TERMINAL EXTRAS */
+        .terminal-container { transition: all 0.3s ease; }
+        .terminal-input { background: transparent; border: none; outline: none; font-family: var(--mono); color: var(--neon); resize: none; width: 100%; height: 100%; font-size: 1.1rem; line-height: 1.6; }
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; border-color: #ef4444 !important; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } }
+
+        /* FLOW STATE */
+        body.flow-state { background: #000; }
+        body.flow-state .bg-grid, body.flow-state .orb { opacity: 0.02; }
+        body.flow-state .forge-sidebar { opacity: 0.05; pointer-events: none; }
+        body.flow-state .forge-sidebar:hover { opacity: 1; pointer-events: all; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="crt">
+
+    <div class="bg-grid"></div>
+    <div class="orb orb-1" id="orb1"></div>
+    <div class="orb orb-2" id="orb2"></div>
+
+    <section id="screen-landing" class="screen active items-center justify-center text-center p-6">
+        <div class="fade-in max-w-5xl">
+            <div class="inline-flex items-center gap-3 glass px-6 py-2 rounded-full text-[10px] font-bold tracking-[0.3em] text-indigo-400 mb-12 border-indigo-500/30 uppercase">
+                <span class="w-2 h-2 rounded-full bg-indigo-400 animate-ping"></span> Kernel Version 5.0.2
+            </div>
+            <h1 class="text-8xl md:text-[10rem] font-black font-['Syne'] leading-[0.85] tracking-tighter mb-8 drop-shadow-2xl italic">
+                VANGUARD <br> <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-400 to-emerald-400">OS</span>
+            </h1>
+            <p class="text-gray-500 max-w-xl mx-auto mb-10 font-medium leading-relaxed">High-fidelity cognitive training environment. Select a vector to begin neural synchronization.</p>
+            <button onclick="showScreen('screen-onboard')" class="btn-prime px-16 py-6 rounded-full font-bold text-xl uppercase tracking-widest mt-4">Initialize Link</button>
+        </div>
+    </section>
+
+    <section id="screen-onboard" class="screen items-center justify-center p-6">
+        <div class="glass max-w-xl w-full p-12 rounded-[40px] fade-in relative overflow-hidden shadow-2xl border-white/10">
+            <div id="step-1">
+                <p class="text-indigo-400 font-mono text-xs mb-2 uppercase tracking-widest">Step 01</p>
+                <h2 class="text-4xl font-['Syne'] font-800 mb-8">Set Alias</h2>
+                <input id="user-name" type="text" placeholder="TYPE NAME..." class="w-full bg-black/40 border border-white/10 rounded-2xl p-5 text-white font-mono focus:border-indigo-500 outline-none transition-all text-xl">
+                <button onclick="nextStep(2)" class="btn-prime w-full py-5 rounded-2xl font-bold uppercase tracking-widest mt-6">Confirm Identity</button>
+            </div>
+
+            <div id="step-2" class="hidden">
+                <p class="text-emerald-400 font-mono text-xs mb-2 uppercase tracking-widest">Step 02</p>
+                <h2 class="text-4xl font-['Syne'] font-800 mb-8">Select Vector</h2>
+                <div class="grid grid-cols-1 gap-4 mb-10">
+                    <div class="subject-chip glass p-6 rounded-2xl cursor-pointer hover:bg-indigo-500/10 transition border border-white/5 flex items-center justify-between group" onclick="setSubject(this, 'Python Systems')">
+                        <span class="font-bold text-lg">Python & AI Intelligence</span>
+                        <span class="text-xs font-mono text-gray-500 group-hover:text-indigo-400">SELECT →</span>
+                    </div>
+                    <div class="subject-chip glass p-6 rounded-2xl cursor-pointer hover:bg-indigo-500/10 transition border border-white/5 flex items-center justify-between group" onclick="setSubject(this, 'Advanced Physics')">
+                        <span class="font-bold text-lg">Physics & Mathematics</span>
+                        <span class="text-xs font-mono text-gray-500 group-hover:text-indigo-400">SELECT →</span>
+                    </div>
+                </div>
+                <button onclick="bootApp()" class="btn-prime w-full py-5 rounded-2xl font-bold uppercase tracking-widest">Begin Sync</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="screen-app" class="screen">
+        <header class="h-24 glass border-b border-white/10 flex justify-between items-center px-12 sticky top-0 z-50">
+            <div class="font-['Syne'] font-900 text-3xl tracking-tighter italic">VANGUARD<span class="text-indigo-500">.OS</span></div>
+            <div class="flex items-center gap-10">
+                <div class="flex flex-col items-end">
+                    <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1">Rank: <span id="rank-display">Initiate</span></p>
+                    <div class="w-48 h-1.5 bg-white/5 rounded-full overflow-hidden border border-white/10">
+                        <div id="xp-bar" class="xp-bar-fill" style="width: 10%"></div>
+                    </div>
+                </div>
+                <div class="bg-black/40 border border-white/10 rounded-2xl px-5 py-3 flex gap-6 text-xs font-bold">
+                    <span class="text-orange-400">STREAK: <span id="streak-count">1</span></span>
+                    <span class="text-cyan-400">GEMS: <span id="gem-count">150</span></span>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-12 max-w-5xl mx-auto w-full">
+            <div class="mb-16">
+                <h2 class="text-xs font-mono text-gray-500 uppercase tracking-[0.4em] mb-3">Primary Mission Protocol</h2>
+                <h1 class="text-5xl font-['Syne'] font-800" id="curriculum-title">Vector Loading...</h1>
+            </div>
+            <div id="mission-path" class="grid grid-cols-1 gap-6 pb-32">
+                </div>
+        </main>
+    </section>
+
+    <section id="screen-forge" class="screen bg-[#050508]">
+        <div class="flex flex-col h-screen p-8">
+            <div class="flex justify-between items-center mb-6">
+                <button onclick="showScreen('screen-app')" class="text-gray-600 hover:text-white transition text-xs font-bold uppercase tracking-widest">← Return to Bridge</button>
+                <div class="flex items-center gap-4 glass px-4 py-2 rounded-full border-white/10">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase">Focus Mode</span>
+                    <input type="checkbox" id="flow-toggle" class="w-4 h-4 accent-indigo-500" onchange="toggleFlowState()">
+                </div>
+            </div>
+
+            <div class="glass flex-1 rounded-[32px] overflow-hidden flex border border-white/10 shadow-2xl terminal-container" id="forge-container">
+                <div class="forge-sidebar w-80 p-10 bg-black/40 border-r border-white/5 flex flex-col">
+                    <h3 id="forge-title" class="font-['Syne'] font-800 text-2xl mb-6 text-indigo-400">Task</h3>
+                    <p id="forge-desc" class="text-sm text-gray-400 leading-relaxed flex-1">Mission briefing loading...</p>
+                    <div class="mt-10">
+                        <div class="flex justify-between text-[10px] font-bold mb-2 uppercase tracking-widest text-emerald-400">
+                            <span>Data Load</span>
+                            <span id="char-limit">0%</span>
+                        </div>
+                        <div class="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                            <div id="data-stream-bar" class="h-full bg-emerald-500 transition-all w-0 shadow-[0_0_15px_#10b981]"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-1 flex flex-col relative">
+                    <textarea id="neural-buffer" class="terminal-input p-12 pt-24" placeholder="> COMMENCE NEURAL DATA INPUT..."></textarea>
+                    <button onclick="verifyExecution()" class="absolute top-8 right-8 btn-prime px-8 py-3 rounded-xl text-xs font-bold uppercase tracking-widest">Execute Node</button>
+                    <div id="console-output" class="h-48 bg-black/60 border-t border-white/5 p-8 font-mono text-[11px] text-indigo-300 overflow-y-auto no-scrollbar">
+                        > SYSTEM ONLINE. <br>> AWAITING LOGIC SEQUENCE...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="fixed bottom-8 right-8 z-[100] flex flex-col items-end">
+        <div id="oracle-panel" class="hidden mb-4 w-96 h-[500px] glass rounded-[32px] border-white/10 shadow-2xl flex flex-col overflow-hidden opacity-0 translate-y-10 transition-all duration-500">
+            <div class="p-6 border-b border-white/5 flex justify-between items-center bg-white/5">
+                <span class="font-['Syne'] font-bold text-sm tracking-widest text-indigo-400 uppercase">Oracle Link</span>
+                <button onclick="toggleOracle()" class="text-gray-500 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div id="oracle-messages" class="flex-1 p-6 overflow-y-auto no-scrollbar flex flex-col gap-5 text-sm">
+                <div class="bg-white/5 p-4 rounded-2xl text-gray-400 border border-white/5">System Ready. Provide query for immediate cognitive support.</div>
+            </div>
+            <div class="p-6 bg-black/40 flex gap-3">
+                <input id="oracle-input" type="text" placeholder="Query Mainframe..." class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-indigo-500 transition" onkeypress="if(event.key === 'Enter') askOracle()">
+                <button onclick="askOracle()" class="btn-prime px-5 rounded-xl">↑</button>
+            </div>
+        </div>
+        <button onclick="toggleOracle()" class="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-2xl hover:scale-105 transition-transform group">
+            <span class="text-white text-2xl font-bold font-mono group-hover:rotate-12 transition">?</span>
+        </button>
+    </div>
+
+    <script>
+        // PARALLAX
+        document.addEventListener("mousemove", (e) => {
+            const x = (window.innerWidth/2 - e.pageX)/30;
+            const y = (window.innerHeight/2 - e.pageY)/30;
+            document.getElementById('orb1').style.transform = `translate(${x}px, ${y}px)`;
+            document.getElementById('orb2').style.transform = `translate(${-x}px, ${-y}px)`;
+        });
+
+        // STATE
+        let state = { user: "", subject: "", xp: 0, level: 1, gems: 150, completedCount: 0, activeMission: null };
+        const ranks = ["Initiate", "Architect", "Strategist", "Sentinel", "Grandmaster"];
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function nextStep(step) {
+            if(!document.getElementById('user-name').value) return;
+            state.user = document.getElementById('user-name').value;
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+        }
+
+        function setSubject(el, sub) {
+            document.querySelectorAll('.subject-chip').forEach(c => c.classList.remove('border-indigo-500', 'bg-indigo-500/10'));
+            el.classList.add('border-indigo-500', 'bg-indigo-500/10');
+            state.subject = sub;
+        }
+
+        function bootApp() {
+            if(!state.subject) return;
+            document.getElementById('curriculum-title').innerText = state.subject;
+            generatePath();
+            showScreen('screen-app');
+        }
+
+        function generatePath() {
+            const container = document.getElementById('mission-path');
+            let missions = state.level === 1 ? [
+                { id: 1, title: "Kernel Access", desc: `Explain the fundamental logic of ${state.subject} in your own words.`, xp: 500 },
+                { id: 2, title: "Structure Audit", desc: "Break down the most important rule or formula in this field.", xp: 800 },
+                { id: 3, title: "First Sync", desc: "Predict how this subject will evolve in the next 10 years.", xp: 1200 }
+            ] : [
+                { id: 1, title: "Deep Synthesis", desc: "Deconstruct a complex edge-case in this vector.", xp: 2000 },
+                { id: 2, title: "Anomaly Detection", desc: "Identify a common misconception and disprove it logically.", xp: 2500 },
+                { id: 3, title: "Mastery Node", desc: "Build a theoretical framework for a new application of this skill.", xp: 4000 }
+            ];
+
+            container.innerHTML = missions.map((m, i) => `
+                <div class="glass p-8 rounded-[32px] border ${i < state.completedCount ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-white/5 hover:border-indigo-500/50'} transition-all cursor-pointer group flex items-center justify-between" onclick="openForge(${i}, '${m.title}', '${m.desc}', ${m.xp})">
+                    <div>
+                        <p class="text-xs font-mono mb-2 ${i < state.completedCount ? 'text-emerald-400' : 'text-indigo-400'}">PHASE 0${m.id}</p>
+                        <h3 class="text-2xl font-bold text-white group-hover:translate-x-2 transition-transform">${m.title}</h3>
+                        <p class="text-gray-500 text-sm mt-1">${m.desc.substring(0, 50)}...</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-indigo-400 font-bold mb-1">+${m.xp} XP</div>
+                        ${i < state.completedCount ? '<span class="text-emerald-500 text-xs font-bold uppercase">Synced</span>' : '<span class="text-gray-600 text-xs font-bold uppercase">Locked</span>'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openForge(idx, title, desc, xpVal) {
+            state.activeMission = { idx, title, desc, xpVal };
+            document.getElementById('forge-title').innerText = title;
+            document.getElementById('forge-desc').innerText = desc;
+            document.getElementById('neural-buffer').value = "";
+            document.getElementById('data-stream-bar').style.width = "0%";
+            document.getElementById('char-limit').innerText = "0%";
+            showScreen('screen-forge');
+        }
+
+        document.getElementById('neural-buffer').addEventListener('input', (e) => {
+            let percent = Math.min((e.target.value.length / 200) * 100, 100);
+            document.getElementById('data-stream-bar').style.width = percent + "%";
+            document.getElementById('char-limit').innerText = Math.round(percent) + "%";
+        });
+
+        function verifyExecution() {
+            const buf = document.getElementById('neural-buffer').value;
+            const container = document.getElementById('forge-container');
+            const out = document.getElementById('console-output');
+
+            if(buf.length < 200) {
+                container.classList.add('shake');
+                setTimeout(() => container.classList.remove('shake'), 500);
+                out.innerHTML += `<br><span class="text-red-500">> ERROR: Insufficient data density. ${200 - buf.length} characters remaining.</span>`;
+                return;
+            }
+
+            state.xp += state.activeMission.xpVal;
+            if(state.activeMission.idx === state.completedCount) state.completedCount++;
+            
+            out.innerHTML += `<br><span class="text-emerald-400">> SUCCESS: Node Synced. Gained ${state.activeMission.xpVal} XP.</span>`;
+            updateHUD();
+            setTimeout(() => { showScreen('screen-app'); generatePath(); }, 1500);
+        }
+
+        function updateHUD() {
+            const next = state.level * 2500;
+            if(state.xp >= next) { state.level++; state.xp -= next; state.completedCount = 0; }
+            document.getElementById('xp-bar').style.width = (state.xp / (state.level * 2500)) * 100 + "%";
+            document.getElementById('rank-display').innerText = ranks[Math.min(state.level-1, 4)];
+            document.getElementById('gem-count').innerText = state.gems;
+        }
+
+        function toggleFlowState() { document.body.classList.toggle('flow-state'); }
+
+        let oracleOpen = false;
+        function toggleOracle() {
+            const p = document.getElementById('oracle-panel');
+            oracleOpen = !oracleOpen;
+            if(oracleOpen) { p.classList.remove('hidden'); setTimeout(() => { p.classList.remove('opacity-0', 'translate-y-10'); }, 10); }
+            else { p.classList.add('opacity-0', 'translate-y-10'); setTimeout(() => p.classList.add('hidden'), 500); }
+        }
+
+        function askOracle() {
+            const input = document.getElementById('oracle-input');
+            const box = document.getElementById('oracle-messages');
+            if(!input.value) return;
+            box.innerHTML += `<div class="self-end bg-indigo-600 text-white p-4 rounded-2xl rounded-tr-none text-xs">${input.value}</div>`;
+            input.value = "";
+            setTimeout(() => {
+                box.innerHTML += `<div class="bg-white/5 p-4 rounded-2xl rounded-tl-none border border-white/5 text-gray-400 text-xs">> Analyzing... Focus on the secondary variables of ${state.subject}. Use more technical vocabulary to increase data density.</div>`;
+                box.scrollTop = box.scrollHeight;
+            }, 800);
+        }
+    </script>
+</body>
+</html>
